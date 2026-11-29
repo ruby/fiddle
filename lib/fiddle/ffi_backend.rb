@@ -280,7 +280,14 @@ module Fiddle
           value = self.class.new(value)
         end
         if value.is_a?(Fiddle::Pointer)
+          if value.size > 0 && args[1] > value.size
+            raise IndexError,
+                  "copy length (#{args[1]}) exceeds source pointer size (#{value.size})"
+          end
           value = value.to_str(args[1])
+        elsif value.is_a?(String) && args[1] > value.bytesize
+          raise IndexError,
+                "copy length (#{args[1]}) exceeds string size (#{value.bytesize})"
         end
 
         ffi_ptr.put_bytes(args[0], value, 0, args[1])
