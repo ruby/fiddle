@@ -329,6 +329,20 @@ module Fiddle
       check.call(str, ptr)
     end
 
+    def test_aset_respects_source_size
+      dst = Pointer.malloc(32, Fiddle::RUBY_FREE)
+      src = Pointer.malloc(4, Fiddle::RUBY_FREE)
+      dst[0, 32] = "\x00" * 32
+      src[0, 4] = "\xAA\xBB\xCC\xDD"
+
+      assert_raise(IndexError) { dst[0, 16] = src }
+      assert_raise(IndexError) { dst[0, 4] = src + 2 }
+      assert_raise(IndexError) { dst[0, 4] = "ab" }
+
+      assert_equal(src, dst[0, 4] = src)
+      assert_equal("\xAA\xBB\xCC\xDD".b, dst[0, 4])
+    end
+
     def test_null_pointer
       nullpo = Pointer.new(0)
       assert_raise(DLError) {nullpo[0]}

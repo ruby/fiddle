@@ -749,9 +749,23 @@ rb_fiddle_ptr_aset(int argc, VALUE argv[], VALUE self)
 	len    = NUM2ULONG(arg1);
 	if (RB_TYPE_P(arg2, T_STRING)) {
 	    mem = StringValuePtr(arg2);
+	    if (len > (size_t)RSTRING_LEN(arg2)) {
+		rb_raise(rb_eIndexError,
+			 "copy length (%lu) exceeds string size (%ld)",
+			 (unsigned long)len, RSTRING_LEN(arg2));
+	    }
 	}
 	else if( rb_obj_is_kind_of(arg2, rb_cPointer) ){
-	    mem = rb_fiddle_ptr2cptr(arg2);
+	    struct ptr_data *src;
+	    TypedData_Get_Struct(arg2, struct ptr_data, &fiddle_ptr_data_type, src);
+	    /* size 0 is an unsized address. A positive size is the bytes
+	     * that may be read (fiddle#214). */
+	    if (src->size > 0 && len > (size_t)src->size) {
+		rb_raise(rb_eIndexError,
+			 "copy length (%lu) exceeds source pointer size (%ld)",
+			 (unsigned long)len, src->size);
+	    }
+	    mem = src->ptr;
 	}
 	else{
 	    mem    = NUM2PTR(arg2);
