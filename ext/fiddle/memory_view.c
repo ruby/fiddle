@@ -7,6 +7,7 @@
 #include <ruby/encoding.h>
 #include <ruby/memory_view.h>
 
+#ifndef INTPTR2NUM
 #if SIZEOF_INTPTR_T == SIZEOF_LONG_LONG
 #   define INTPTR2NUM LL2NUM
 #   define UINTPTR2NUM ULL2NUM
@@ -16,6 +17,7 @@
 #else
 #   define INTPTR2NUM INT2NUM
 #   define UINTPTR2NUM UINT2NUM
+#endif
 #endif
 
 VALUE rb_cMemoryView = Qnil;

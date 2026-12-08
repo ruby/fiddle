@@ -41,6 +41,7 @@ VALUE generic_to_value(VALUE rettype, fiddle_generic retval);
 #define GENERIC2VALUE(_type, _retval)           \
     rb_fiddle_generic_to_value((_type), (_retval))
 
+#ifndef PTR2NUM
 #if SIZEOF_VOIDP == SIZEOF_LONG
 # define PTR2NUM(x)   (LONG2NUM((long)(x)))
 # define NUM2PTR(x)   ((void*)(NUM2ULONG(x)))
@@ -48,6 +49,7 @@ VALUE generic_to_value(VALUE rettype, fiddle_generic retval);
 /* # error --->> Ruby/DL2 requires sizeof(void*) == sizeof(long) to be compiled. <<--- */
 # define PTR2NUM(x)   (LL2NUM((LONG_LONG)(x)))
 # define NUM2PTR(x)   ((void*)(NUM2ULL(x)))
+#endif
 #endif
 
 #define CBOOL2RBBOOL(cbool) ((cbool) ? RUBY_Qtrue : RUBY_Qfalse)
