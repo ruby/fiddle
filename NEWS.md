@@ -1,5 +1,94 @@
 # News
 
+## 1.1.9 - 2026-12-12
+
+### Improvements
+
+  * Improved `Fiddle::Function#call` performance. It's about 3-5x
+    faster than 1.1.8. `Fiddle::Pointer` allocation is also faster
+    with Ruby 3.3 or later.
+    * [GH-205](https://github.com/ruby/fiddle/issues/205)
+    * Patch by John Hawthorn
+
+  * Added `Fiddle::MemoryView.available?`.
+    * [GH-208](https://github.com/ruby/fiddle/issues/208)
+    * Patch by Akito Shitara
+
+  * Added support for `flags` in `Fiddle::MemoryView.new` and
+    `Fiddle::MemoryView.export`. Flag values are available as
+    `Fiddle::MemoryView::SIMPLE`, `Fiddle::MemoryView::WRITABLE` and so on.
+    * [GH-209](https://github.com/ruby/fiddle/issues/209)
+    * Patch by Akito Shitara
+
+  * Added support for writable memory view of `Fiddle::Pointer`.
+    * [GH-215](https://github.com/ruby/fiddle/issues/215)
+    * Patch by KITAITI Makoto
+
+  * Added support for rubygems-requirements-system. libffi can be
+    installed automatically.
+    * [GH-199](https://github.com/ruby/fiddle/issues/199)
+
+  * Added missing license file for Ruby's license.
+    * [GH-200](https://github.com/ruby/fiddle/issues/200)
+    * Reported by Carlo Zancanaro
+
+  * Suppressed a duplicated `-lffi` linker warning on macOS.
+    * [GH-193](https://github.com/ruby/fiddle/issues/193)
+    * Patch by Étienne Barrié
+
+  * Suppressed a `FFI_GO_CLOSURES` macro redefinition warning with
+    MSVC.
+    * [GH-206](https://github.com/ruby/fiddle/issues/206)
+    * Patch by Hiroshi SHIBATA
+
+  * Suppressed macro redefinition warnings with Ruby that provides
+    `PTR2NUM()`/`NUM2PTR()` and so on such as Ruby 4.0.
+    * [GH-221](https://github.com/ruby/fiddle/issues/221)
+    * Patch by Kazuki Yamaguchi
+
+### Fixes
+
+  * Fixed a crash when `Fiddle::Closure` (including
+    `Fiddle::Closure::BlockCaller` and closures created by
+    `Fiddle::Importer#bind`) is moved by GC compaction.
+    * [GH-211](https://github.com/ruby/fiddle/issues/211)
+    * [GH-212](https://github.com/ruby/fiddle/issues/212)
+    * Patch by Jeremy Daer
+
+  * Fixed a bug that a C function may read a moved string when an
+    object that responds to `to_str` is passed as a `const char *`
+    argument and GC compaction runs during the call.
+    * [GH-205](https://github.com/ruby/fiddle/issues/205)
+    * [GH-213](https://github.com/ruby/fiddle/issues/213)
+    * Patch by John Hawthorn
+    * Reported by Jeremy Daer
+
+### Incompatible changes
+
+  * Stopped setting `Thread.current[:__DL2_LAST_ERROR__]`. Use
+    `Fiddle.last_error` instead. `Fiddle::Function#call` also no
+    longer calls `Fiddle.last_error=` (and `Fiddle.win32_last_error=`
+    and so on) internally.
+    * [GH-205](https://github.com/ruby/fiddle/issues/205)
+
+### Thanks
+
+  * John Hawthorn
+
+  * Akito Shitara
+
+  * KITAITI Makoto
+
+  * Carlo Zancanaro
+
+  * Étienne Barrié
+
+  * Hiroshi SHIBATA
+
+  * Kazuki Yamaguchi
+
+  * Jeremy Daer
+
 ## 1.1.8 - 2025-04-25
 
 ### Improvements
