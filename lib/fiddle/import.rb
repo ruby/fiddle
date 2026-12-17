@@ -218,7 +218,17 @@ module Fiddle
 
     # Creates a class to wrap the C struct described by +signature+.
     #
-    #   MyStruct = struct ['int i', 'char c']
+    # Each member has a reader and a writer. The block form of +malloc+
+    # frees the structure when the block ends.
+    #
+    #   require 'fiddle/import'
+    #
+    #   Point = Fiddle::Importer.struct(['int x', 'int y'])
+    #   Point.malloc(Fiddle::RUBY_FREE) do |point|
+    #     point.x = 3
+    #     point.y = 4
+    #     p [point.x, point.y] # => [3, 4]
+    #   end
     def struct(signature)
       tys, mems = parse_struct_signature(signature, type_alias)
       Fiddle::CStructBuilder.create(CStruct, tys, mems)
@@ -226,7 +236,18 @@ module Fiddle
 
     # Creates a class to wrap the C union described by +signature+.
     #
-    #   MyUnion = union ['int i', 'char c']
+    # Unlike a struct, the members of a union share storage. Read the
+    # member corresponding to the value that was last written.
+    #
+    #   require 'fiddle/import'
+    #
+    #   Number = Fiddle::Importer.union(['int count', 'double ratio'])
+    #   Number.malloc(Fiddle::RUBY_FREE) do |number|
+    #     number.count = 3
+    #     p number.count # => 3
+    #     number.ratio = 0.5
+    #     p number.ratio # => 0.5
+    #   end
     def union(signature)
       tys, mems = parse_struct_signature(signature, type_alias)
       Fiddle::CStructBuilder.create(CUnion, tys, mems)
