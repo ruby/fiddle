@@ -223,8 +223,12 @@ module Fiddle
     #
     #   require 'fiddle/import'
     #
-    #   Point = Fiddle::Importer.struct(['int x', 'int y'])
-    #   Point.malloc(Fiddle::RUBY_FREE) do |point|
+    #   module Geometry
+    #     extend Fiddle::Importer
+    #     Point = struct(['int x', 'int y'])
+    #   end
+    #
+    #   Geometry::Point.malloc(Fiddle::RUBY_FREE) do |point|
     #     point.x = 3
     #     point.y = 4
     #     p [point.x, point.y] # => [3, 4]
@@ -241,8 +245,12 @@ module Fiddle
     #
     #   require 'fiddle/import'
     #
-    #   Number = Fiddle::Importer.union(['int count', 'double ratio'])
-    #   Number.malloc(Fiddle::RUBY_FREE) do |number|
+    #   module NumericTypes
+    #     extend Fiddle::Importer
+    #     Number = union(['int count', 'double ratio'])
+    #   end
+    #
+    #   NumericTypes::Number.malloc(Fiddle::RUBY_FREE) do |number|
     #     number.count = 3
     #     p number.count # => 3
     #     number.ratio = 0.5
