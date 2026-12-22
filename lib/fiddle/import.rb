@@ -166,6 +166,21 @@ module Fiddle
     # :startdoc:
 
     # Creates a global method from the given C +signature+.
+    #
+    # For a variadic function, end the signature with <tt>...</tt>. Pass
+    # the fixed arguments normally, then a Fiddle type and a value for
+    # each variadic argument. For example, on a system where +printf+ is
+    # available through Fiddle::Handle::DEFAULT:
+    #
+    #   require 'fiddle/import'
+    #
+    #   module C
+    #     extend Fiddle::Importer
+    #     dlload Fiddle::Handle::DEFAULT
+    #     extern 'int printf(const char*, ...)'
+    #   end
+    #
+    #   C.printf("answer: %d\n", Fiddle::Types::INT, 42) # prints "answer: 42"
     def extern(signature, *opts)
       symname, ctype, argtype = parse_signature(signature, type_alias)
       opt = parse_bind_options(opts)
