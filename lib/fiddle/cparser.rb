@@ -3,18 +3,20 @@ module Fiddle
   # A mixin that provides methods for parsing C struct and prototype signatures.
   #
   # == Example
+  #
+  # To use the parser without adding its methods to Object, extend a single object:
+  #
   #   require 'fiddle/import'
   #
-  #   include Fiddle::CParser
-  #     #=> Object
+  #   parser = Object.new.extend(Fiddle::CParser)
   #
-  #   parse_ctype('int')
+  #   parser.parse_ctype('int')
   #     #=> Fiddle::TYPE_INT
   #
-  #   parse_struct_signature(['int i', 'char c'])
+  #   parser.parse_struct_signature(['int i', 'char c'])
   #     #=> [[Fiddle::TYPE_INT, Fiddle::TYPE_CHAR], ["i", "c"]]
   #
-  #   parse_signature('double sum(double, double)')
+  #   parser.parse_signature('double sum(double, double)')
   #     #=> ["sum", Fiddle::TYPE_DOUBLE, [Fiddle::TYPE_DOUBLE, Fiddle::TYPE_DOUBLE]]
   #
   module CParser
