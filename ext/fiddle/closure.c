@@ -447,13 +447,16 @@ Init_fiddle_closure(void)
     /*
      * Document-method: new
      *
-     * call-seq: new(ret, args, abi = Fiddle::DEFAULT)
+     * call-seq: new(ret, args, abi = Fiddle::Function::DEFAULT)
      *
      * Construct a new Closure object.
      *
      * * +ret+ is the C type to be returned
      * * +args+ is an Array of arguments, passed to the callback function
-     * * +abi+ is the abi of the closure
+     * * +abi+ is the application binary interface (ABI), which specifies the
+     *   calling convention used by the C code calling the closure. It defaults to
+     *   Fiddle::Function::DEFAULT, the platform's default ABI. If the caller uses
+     *   a different convention, specify the matching ABI.
      *
      * If there is an error in preparing the ffi_cif or ffi_prep_closure,
      * then a RuntimeError will be raised.
