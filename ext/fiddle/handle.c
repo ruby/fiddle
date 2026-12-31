@@ -72,6 +72,8 @@ rb_fiddle_handle_close(VALUE self)
 {
     struct dl_handle *fiddle_handle;
 
+    rb_check_frozen(self);
+
     TypedData_Get_Struct(self, struct dl_handle, &fiddle_handle_data_type, fiddle_handle);
     if(fiddle_handle->open) {
 	int ret = dlclose(fiddle_handle->ptr);

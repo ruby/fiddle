@@ -106,6 +106,22 @@ module Fiddle
       end
     end
 
+    def test_handle_close_NEXT
+      if ffi_backend?
+        omit("Fiddle::Handle::NEXT doesn't exist in FFI backend")
+      end
+
+      assert_raise(FrozenError) do
+        Handle::NEXT.close
+      end
+    end
+
+    def test_handle_close_DEFAULT
+      assert_raise(FrozenError) do
+        Handle::DEFAULT.close
+      end
+    end
+
     def test_dlopen_returns_handle
       assert_instance_of Handle, dlopen(LIBC_SO)
     end

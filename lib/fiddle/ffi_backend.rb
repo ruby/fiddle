@@ -573,7 +573,7 @@ module Fiddle
       @enable_close = false
     end
 
-    DEFAULT = new
+    DEFAULT = new.freeze
   end
 
   class Pinned
