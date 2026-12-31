@@ -60,6 +60,50 @@ module Fiddle
       #
       #   func = Function.new(cb, [TYPE_INT], TYPE_INT)
       #
+      # == Passing a Ruby method to C
+      #
+      # On systems where +qsort+ is available through Fiddle::Handle::DEFAULT,
+      # a BlockCaller can act as the comparator for this C library function.
+      # The comparator receives pointers to two elements and returns an int
+      # which indicates their sort order.
+      #
+      #   require 'fiddle'
+      #
+      #   qsort = Fiddle::Function.new(
+      #     Fiddle::Handle::DEFAULT['qsort'],
+      #     [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+      #      Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
+      #     Fiddle::TYPE_VOID
+      #   )
+      #
+      #   def compare_ints(left, right)
+      #     left[0, Fiddle::SIZEOF_INT].unpack1('i!') <=>
+      #       right[0, Fiddle::SIZEOF_INT].unpack1('i!')
+      #   end
+      #
+      #   compare = Fiddle::Closure::BlockCaller.new(
+      #     Fiddle::TYPE_INT, [Fiddle::TYPE_VOIDP, Fiddle::TYPE_VOIDP],
+      #     &method(:compare_ints)
+      #   )
+      #
+      #   numbers = [3, -1, 2, 2]
+      #   bytes = numbers.pack('i!*')
+      #   begin
+      #     Fiddle::Pointer.malloc(bytes.bytesize, Fiddle::RUBY_FREE) do |data|
+      #       data[0, bytes.bytesize] = bytes
+      #       qsort.call(data, numbers.length, Fiddle::SIZEOF_INT, compare)
+      #       p data[0, bytes.bytesize].unpack('i!*') #=> [-1, 2, 2, 3]
+      #     end
+      #   ensure
+      #     compare.free
+      #   end
+      #
+      # Keep the closure alive until the C code can no longer call it.
+      # Since +qsort+ calls the comparator only during its execution, the
+      # closure can be freed after +qsort+ returns. If another C API keeps
+      # a callback for later use, keep a Ruby reference to its closure
+      # and free it only when that API no longer uses it.
+      #
       def initialize ctype, args, abi = Fiddle::Function::DEFAULT, &block
         super(ctype, args, abi)
         @block = block
