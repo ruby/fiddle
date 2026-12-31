@@ -248,6 +248,25 @@ module Fiddle
     #     point.y = 4
     #     p [point.x, point.y] # => [3, 4]
     #   end
+    #
+    # A C signature such as <tt>struct point rotate(struct point)</tt> passes
+    # and returns a struct by value. Fiddle::Importer does not support this.
+    # Declaring the original function with pointer types in #extern would not
+    # match its C signature. Instead, compile a wrapper against the C header:
+    #
+    #   void rotate_point(struct point *p) {
+    #       *p = rotate(*p);
+    #   }
+    #
+    # After loading the wrapper with Geometry.dlload, bind its pointer
+    # signature. Use the Point layout above if it matches <tt>struct point</tt>:
+    #
+    #   Geometry.extern 'void rotate_point(struct point*)'
+    #   Geometry::Point.malloc(Fiddle::RUBY_FREE) do |point|
+    #     point.x, point.y = 3, 4
+    #     Geometry.rotate_point(point.to_ptr)
+    #     p [point.x, point.y] # coordinates returned by rotate
+    #   end
     def struct(signature)
       tys, mems = parse_struct_signature(signature, type_alias)
       Fiddle::CStructBuilder.create(CStruct, tys, mems)
